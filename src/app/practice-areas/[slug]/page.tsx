@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Phone } from "lucide-react";
 import { FIRM_CONFIG } from "@/config/firm";
 import { PRACTICE_AREAS, getPracticeAreaBySlug } from "@/data/practiceAreas";
+import { assetPath } from "@/lib/paths";
 import { buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PracticeIcon } from "@/components/ui/PracticeIcon";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: area.seoTitle,
       description: area.seoDescription,
-      images: [{ url: area.image, alt: area.imageAlt }],
+      images: [{ url: assetPath(area.image), alt: area.imageAlt }],
     },
   };
 }
@@ -94,7 +95,7 @@ export default async function PracticeAreaDetailPage({ params }: PageProps) {
             <div className="lg:col-span-5">
               <div className="relative aspect-[16/10] overflow-hidden border border-[#C5A46D]/30">
                 <Image
-                  src={area.image}
+                  src={assetPath(area.image)}
                   alt={area.imageAlt}
                   fill
                   priority

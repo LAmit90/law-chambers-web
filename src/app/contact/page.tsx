@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { FIRM_CONFIG } from "@/config/firm";
@@ -12,12 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-interface ContactPageProps {
-  searchParams: Promise<{ area?: string }>;
-}
-
-export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const { area } = await searchParams;
+export default function ContactPage() {
   const breadcrumbLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Contact", path: "/contact" },
@@ -167,11 +163,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                   <Phone className="w-4 h-4 text-[#C5A46D]" aria-hidden="true" />
                   <span>Call Chambers</span>
                 </a>
-                <WhatsAppButton
-                  topic={area}
-                  label="WhatsApp"
-                  className="flex-1"
-                />
+                <WhatsAppButton label="WhatsApp" className="flex-1" />
               </div>
 
               {/* Embedded Map */}
@@ -203,7 +195,15 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
 
             {/* Enquiry Form Column */}
             <div className="lg:col-span-7">
-              <ContactForm defaultPracticeArea={area || ""} />
+              <Suspense
+                fallback={
+                  <div className="bg-white border border-[#101D35]/12 p-10 text-sm text-[#5A5F66]">
+                    Loading consultation form…
+                  </div>
+                }
+              >
+                <ContactForm />
+              </Suspense>
             </div>
           </div>
         </div>

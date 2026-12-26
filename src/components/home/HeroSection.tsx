@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FIRM_CONFIG } from "@/config/firm";
+import { assetPath } from "@/lib/paths";
 
 export function HeroSection() {
   return (
@@ -11,7 +12,7 @@ export function HeroSection() {
     >
       {/* Background photograph */}
       <Image
-        src="/images/hero-chambers.webp"
+        src={assetPath("/images/hero-chambers.webp")}
         alt="Architectural interior of Bhosale Law Chambers library and study"
         fill
         priority

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { FIRM_CONFIG } from "@/config/firm";
+import { assetPath } from "@/lib/paths";
 import { buildLegalServiceJsonLd } from "@/lib/seo";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
       "Trusted legal counsel and structured representation across civil, criminal, commercial, property, family, consumer, contract, and banking matters in Pune.",
     images: [
       {
-        url: "/images/hero-chambers.webp",
+        url: assetPath("/images/hero-chambers.webp"),
         width: 1920,
         height: 1080,
         alt: `${FIRM_CONFIG.legalName} chambers interior`,

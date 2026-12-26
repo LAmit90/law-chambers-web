@@ -40,7 +40,8 @@ export const FIRM_CONFIG = {
   // Editable placeholders — do NOT fabricate unverified values
   emailDisplay: "[chambers-email@yourdomain.in]",
   emailHref: "mailto:chambers-email@yourdomain.in",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://example-lawchambers.in",
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL || "https://lamit90.github.io/law-chambers-web",
 
   // Google Maps — Shivajinagar, Pune (Nakoda Court)
   mapsLink:

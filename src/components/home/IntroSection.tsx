@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FIRM_CONFIG } from "@/config/firm";
+import { assetPath } from "@/lib/paths";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -22,7 +23,7 @@ export function IntroSection() {
               />
               <figure className="relative aspect-[3/4] overflow-hidden bg-[#101D35]">
                 <Image
-                  src={FIRM_CONFIG.leadAdvocate.portraitSrc}
+                  src={assetPath(FIRM_CONFIG.leadAdvocate.portraitSrc)}
                   alt="Advocate portrait placeholder — replace with verified photograph"
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"

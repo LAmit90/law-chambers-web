@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FIRM_CONFIG } from "@/config/firm";
 import { PRACTICE_AREAS } from "@/data/practiceAreas";
+import { assetPath } from "@/lib/paths";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PracticeIcon } from "@/components/ui/PracticeIcon";
@@ -84,7 +85,7 @@ export default function PracticeAreasPage() {
                   >
                     <div className="relative aspect-[16/11] overflow-hidden bg-[#101D35]">
                       <Image
-                        src={area.image}
+                        src={assetPath(area.image)}
                         alt={area.imageAlt}
                         fill
                         sizes="(max-width: 1024px) 100vw, 42vw"

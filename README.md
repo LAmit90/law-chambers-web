@@ -24,7 +24,17 @@ All firm details are centralized in **`src/config/firm.ts`**. Items wrapped in `
 - `/contact` — Office Details, Google Maps embed, WhatsApp, Click-to-call/email, & Validated Enquiry Form
 - `/privacy-policy` — Privacy Policy & Bar Council of India Rule 36 Compliance Notice
 - `/sitemap.xml` & `/robots.txt` — Auto-generated SEO files
-- `/api/contact` — Validated POST endpoint (Zod schema, honeypot spam trap, in-memory rate limiting, optional webhook)
+- `examples/api-contact-route.ts` — Reference Next.js POST handler (Zod, honeypot, rate limiting) if later deployed on Node/Vercel
+
+## GitHub Pages Hosting
+
+This project is pre-configured for **static export (`output: "export"`)** via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+1. In GitHub, open **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Every push to `main` automatically builds `out/` with `basePath: "/law-chambers-web"` and deploys to:
+   `https://lamit90.github.io/law-chambers-web/`
+4. Because GitHub Pages is static-only, the Contact form validates all fields and offers pre-filled **WhatsApp** and **Email** dispatch buttons out of the box. To accept direct form submissions, add a repository variable `NEXT_PUBLIC_CONTACT_ENDPOINT` pointing to Formspree, Web3Forms, or your own backend API.
 
 ## Commands
 

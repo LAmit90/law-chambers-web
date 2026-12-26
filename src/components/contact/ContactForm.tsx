@@ -1,8 +1,18 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, CheckCircle2, Loader2, ShieldAlert } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  MessageCircle,
+  ShieldAlert,
+} from "lucide-react";
+import { FIRM_CONFIG } from "@/config/firm";
 import { PRACTICE_AREAS } from "@/data/practiceAreas";
 import { contactEnquirySchema } from "@/lib/validation";
 
@@ -28,19 +38,36 @@ const INITIAL_STATE: FormState = {
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
-interface ContactFormProps {
-  defaultPracticeArea?: string;
+interface SubmittedSummary {
+  fullName: string;
+  phone: string;
+  email: string;
+  practiceArea: string;
+  description: string;
+  referenceId?: string;
+  mode: "endpoint" | "static";
 }
 
-export function ContactForm({ defaultPracticeArea = "" }: ContactFormProps) {
-  const [form, setForm] = useState<FormState>({
-    ...INITIAL_STATE,
-    practiceArea: defaultPracticeArea,
-  });
+const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT ?? "";
+
+export function ContactForm() {
+  const searchParams = useSearchParams();
+  const [form, setForm] = useState<FormState>(INITIAL_STATE);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [serverMessage, setServerMessage] = useState("");
-  const [referenceId, setReferenceId] = useState("");
+  const [summary, setSummary] = useState<SubmittedSummary | null>(null);
+
+  useEffect(() => {
+    const areaParam = searchParams.get("area");
+    if (!areaParam) return;
+    const matched = PRACTICE_AREAS.find(
+      (a) => a.title.toLowerCase() === areaParam.toLowerCase()
+    );
+    if (matched) {
+      setForm((prev) => ({ ...prev, practiceArea: matched.title }));
+    }
+  }, [searchParams]);
 
   const updateField = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -56,6 +83,7 @@ export function ContactForm({ defaultPracticeArea = "" }: ContactFormProps) {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setServerMessage("");
+    setSummary(null);
 
     const parsed = contactEnquirySchema.safeParse(form);
     if (!parsed.success) {
@@ -75,45 +103,105 @@ export function ContactForm({ defaultPracticeArea = "" }: ContactFormProps) {
     setFieldErrors({});
     setStatus("submitting");
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
+    // If an external endpoint (e.g., Formspree / Web3Forms / backend API) is configured, POST directly
+    if (CONTACT_ENDPOINT) {
+      try {
+        const response = await fetch(CONTACT_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(parsed.data),
+        });
 
-      const data = (await response.json()) as {
-        ok?: boolean;
-        message?: string;
-        referenceId?: string;
-        fieldErrors?: FieldErrors;
-      };
+        const data = (await response.json().catch(() => ({}))) as {
+          ok?: boolean;
+          message?: string;
+          referenceId?: string;
+          fieldErrors?: FieldErrors;
+        };
 
-      if (!response.ok || !data.ok) {
-        if (data.fieldErrors) {
-          setFieldErrors(data.fieldErrors);
+        if (!response.ok || data.ok === false) {
+          if (data.fieldErrors) setFieldErrors(data.fieldErrors);
+          setStatus("error");
+          setServerMessage(
+            data.message ||
+              "We could not record your enquiry right now. Please call or WhatsApp our chambers directly."
+          );
+          return;
         }
-        setStatus("error");
+
+        setStatus("success");
         setServerMessage(
           data.message ||
-            "We could not record your enquiry right now. Please call our chambers directly."
+            "Thank you. Your consultation enquiry has been received by the chambers."
+        );
+        setSummary({
+          fullName: parsed.data.fullName,
+          phone: parsed.data.phone,
+          email: parsed.data.email,
+          practiceArea: parsed.data.practiceArea,
+          description: parsed.data.description,
+          referenceId: data.referenceId,
+          mode: "endpoint",
+        });
+        setForm(INITIAL_STATE);
+        return;
+      } catch {
+        setStatus("error");
+        setServerMessage(
+          "A network error occurred while submitting your enquiry. Please try again or reach our chambers directly via phone or WhatsApp."
         );
         return;
       }
-
-      setStatus("success");
-      setReferenceId(data.referenceId || "");
-      setServerMessage(
-        data.message ||
-          "Thank you. Your consultation enquiry has been received by the chambers."
-      );
-      setForm(INITIAL_STATE);
-    } catch {
-      setStatus("error");
-      setServerMessage(
-        "A network error occurred while submitting your enquiry. Please try again or call our chambers directly."
-      );
     }
+
+    // Static hosting fallback (GitHub Pages without backend endpoint):
+    // Provide pre-filled WhatsApp & Email dispatch buttons cleanly without 404 errors.
+    setStatus("success");
+    setServerMessage(
+      "Your enquiry details are validated and ready to send. Choose WhatsApp or Email below to send them directly to our chambers."
+    );
+    setSummary({
+      fullName: parsed.data.fullName,
+      phone: parsed.data.phone,
+      email: parsed.data.email,
+      practiceArea: parsed.data.practiceArea,
+      description: parsed.data.description,
+      mode: "static",
+    });
+    setForm(INITIAL_STATE);
+  };
+
+  const buildWhatsAppDispatchUrl = (data: SubmittedSummary) => {
+    const text = [
+      `Consultation Enquiry — ${FIRM_CONFIG.legalName}`,
+      `Name: ${data.fullName}`,
+      `Phone: ${data.phone}`,
+      `Email: ${data.email}`,
+      `Practice Area: ${data.practiceArea}`,
+      `Enquiry: ${data.description}`,
+    ].join("\n");
+    return `https://wa.me/${FIRM_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  };
+
+  const buildMailtoDispatchUrl = (data: SubmittedSummary) => {
+    const subject = encodeURIComponent(
+      `Consultation Enquiry: ${data.practiceArea} (${data.fullName})`
+    );
+    const body = encodeURIComponent(
+      [
+        `Full Name: ${data.fullName}`,
+        `Phone Number: ${data.phone}`,
+        `Email Address: ${data.email}`,
+        `Practice Area: ${data.practiceArea}`,
+        "",
+        "Brief Description:",
+        data.description,
+      ].join("\n")
+    );
+    return `${FIRM_CONFIG.emailHref}?subject=${subject}&body=${body}`;
   };
 
   const inputBase =
@@ -162,24 +250,48 @@ export function ContactForm({ defaultPracticeArea = "" }: ContactFormProps) {
       </div>
 
       {/* Success Banner */}
-      {status === "success" && (
+      {status === "success" && summary && (
         <div
           role="status"
           aria-live="polite"
-          className="mt-6 flex items-start gap-3 border border-[#101D35]/20 bg-[#101D35] text-[#F8F7F3] px-5 py-4 text-sm"
+          className="mt-6 border border-[#101D35]/20 bg-[#101D35] text-[#F8F7F3] px-5 py-5 text-sm"
         >
-          <CheckCircle2
-            className="w-5 h-5 text-[#C5A46D] shrink-0 mt-0.5"
-            aria-hidden="true"
-          />
-          <div>
-            <p className="font-medium text-[#F8F7F3]">{serverMessage}</p>
-            {referenceId && (
-              <p className="mt-1 text-xs text-[#C5A46D]">
-                Reference ID: <span className="font-mono">{referenceId}</span>
-              </p>
-            )}
+          <div className="flex items-start gap-3">
+            <CheckCircle2
+              className="w-5 h-5 text-[#C5A46D] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-medium text-[#F8F7F3]">{serverMessage}</p>
+              {summary.referenceId && (
+                <p className="mt-1 text-xs text-[#C5A46D]">
+                  Reference ID:{" "}
+                  <span className="font-mono">{summary.referenceId}</span>
+                </p>
+              )}
+            </div>
           </div>
+
+          {summary.mode === "static" && (
+            <div className="mt-5 flex flex-col sm:flex-row gap-3">
+              <a
+                href={buildWhatsAppDispatchUrl(summary)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-[#C5A46D] text-[#101D35] hover:bg-[#D9C093] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                <span>Send via WhatsApp</span>
+              </a>
+              <a
+                href={buildMailtoDispatchUrl(summary)}
+                className="inline-flex items-center justify-center gap-2 border border-[#F8F7F3]/30 text-[#F8F7F3] hover:border-[#C5A46D] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#C5A46D]" aria-hidden="true" />
+                <span>Open in Email App</span>
+              </a>
+            </div>
+          )}
         </div>
       )}
 
@@ -396,11 +508,15 @@ export function ContactForm({ defaultPracticeArea = "" }: ContactFormProps) {
           {status === "submitting" ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              <span>Submitting Enquiry…</span>
+              <span>Preparing Enquiry…</span>
             </>
           ) : (
             <>
-              <span>Submit Consultation Enquiry</span>
+              <span>
+                {CONTACT_ENDPOINT
+                  ? "Submit Consultation Enquiry"
+                  : "Prepare Consultation Enquiry"}
+              </span>
               <ArrowRight className="w-4 h-4 text-[#C5A46D]" aria-hidden="true" />
             </>
           )}
