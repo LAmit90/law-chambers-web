@@ -84,7 +84,7 @@ export default function AboutPage() {
                 </p>
                 <p className="mt-2 text-[11px] text-[#5A5F66]">
                   [Placeholder portrait — replace with verified photograph in{" "}
-                  <code className="text-[#101D35]">public/images/shekhar.png</code>]
+                  <code className="text-[#101D35]">public/images/advocate-portrait.webp</code>]
                 </p>
               </div>
             </div>

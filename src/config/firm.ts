@@ -58,9 +58,9 @@ export const FIRM_CONFIG = {
 
   // Lead Advocate Profile — ALL unverified details kept as editable placeholders
   leadAdvocate: {
-    name: "[Advocate Full Name]",
+    name: "Shekhar Bhosale",
     designation: "[Designation — e.g., Founding Partner / Advocate]",
-    portraitSrc: "/images/advocate-portrait.webp",
+    portraitSrc: "/images/shekhar.png",
     portraitIsPlaceholder: true,
     shortBio:
       "Bhosale Law Chambers Associates LLP is a litigation and legal advisory practice based at Nakoda Court, Shivajinagar, Pune. The chambers assists individuals, families, and businesses with diligent preparation, precise drafting, and thoughtful representation across civil, criminal, commercial, family, and banking disputes.",
